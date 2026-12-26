@@ -1,0 +1,43 @@
+{
+  "director": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ./scripts/hook_runner.py",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command|write_to_file|replace_file_content|edit_file|view_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./scripts/hook_runner.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "run_command|write_to_file|replace_file_content|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./scripts/hook_runner.py",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ./scripts/hook_runner.py",
+        "timeout": 15
+      }
+    ]
+  }
+}

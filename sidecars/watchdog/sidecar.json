@@ -1,0 +1,30 @@
+{
+  "display_name": "Director Watchdog",
+  "description": "Zero-Token Focus Gate watchdog that monitors stopped or stale tasks and resumes them via agentapi in Antigravity App.",
+  "command": "python3",
+  "args": [
+    "../../scripts/run_watchdog.py",
+    "--workspace",
+    "${workspace_dir}",
+    "--interval",
+    "60"
+  ],
+  "restart_policy": "always",
+  "arguments": [
+    {
+      "key": "workspace_dir",
+      "description": "Workspace directory to monitor",
+      "workspace_arg": {}
+    }
+  ],
+  "agent_permissions": {
+    "workspace_uris": [
+      "${workspace_dir}"
+    ],
+    "access_grants": [
+      "command(git status)",
+      "command(git diff)",
+      "command(pytest)"
+    ]
+  }
+}

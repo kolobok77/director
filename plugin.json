@@ -1,0 +1,27 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "director",
+  "displayName": "Director",
+  "version": "0.1.0",
+  "description": "Autonomous project steward for Antigravity with Director-style learning, Zero-Token Focus Gate, safety hooks, worktree parallelism, and multi-env adapters.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Initialize this project with /autopilot-init and create starter profile rules",
+    "Show project status, stopped tasks, active file claims, and learned lessons",
+    "Open the Director dashboard via /autopilot-dashboard"
+  ],
+  "author": {
+    "name": "kolobok77",
+    "url": "https://github.com/kolobok77"
+  },
+  "repository": "https://github.com/kolobok77/director",
+  "license": "Apache-2.0",
+  "keywords": [
+    "director",
+    "autopilot",
+    "orchestrator",
+    "learning",
+    "watchdog",
+    "worktree"
+  ]
+}
