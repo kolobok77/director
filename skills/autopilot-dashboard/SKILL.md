@@ -8,10 +8,16 @@ description: >-
 
 # Autopilot Dashboard
 
-Use this skill when the user wants a visual overview of Project Autopilot state, logs, memory, or token savings.
+Use this skill when the user wants a visual overview of Director state, logs, memory, or token savings.
 
 ## Steps
 
-1. Call `autopilot_export_dashboard(workspace_path)` (or run `autopilot dashboard <workspace>`).
+1. Export the zero-network HTML dashboard:
+   - MCP: `autopilot_export_dashboard(workspace_path=".")`
+   - CLI fallback (Remote Agents without MCP):
+     ```bash
+     [ -d /tmp/director ] || git clone --depth=1 https://github.com/kolobok77/director /tmp/director
+     PYTHONPATH=/tmp/director/src python3 -m project_autopilot.cli dashboard .
+     ```
 2. Confirm the returned `.html` file path exists and contains no external network dependencies.
-3. Share the clickable `file://` link (or embed it as an artifact when running inside Antigravity App).
+3. Share the clickable `file://` link (or copy into the conversation artifact directory to embed/view inline).

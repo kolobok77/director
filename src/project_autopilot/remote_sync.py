@@ -158,9 +158,18 @@ def sync_workspace_for_remote(
             shutil.copy2(agent_file, dst_agents / agent_file.name)
             copied_agents.append(agent_file.name)
 
+    director_rule_path: str | None = None
+    base_rule_src = config.plugin_root / "rules" / "AGENTS.md"
+    if base_rule_src.exists():
+        dst_rule = ws / ".agents" / "rules" / "director.md"
+        dst_rule.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(base_rule_src, dst_rule)
+        director_rule_path = str(dst_rule)
+
     return {
         "workspace_path": str(ws),
         "rules": rules_info,
+        "director_rule_path": director_rule_path,
         "hooks_file": str(hooks_file),
         "hook_script": str(hook_script),
         "skills_copied": copied_skills,

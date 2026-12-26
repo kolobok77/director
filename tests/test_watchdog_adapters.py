@@ -127,6 +127,8 @@ def test_remote_sync_stdlib_hook_systemd_and_remote_mcp(autopilot_env, git_repo:
     assert hook_script.exists()
     assert (git_repo / ".agents" / "hooks.json").exists()
     assert (git_repo / ".agents" / "rules" / "autopilot-learned.md").exists()
+    assert (git_repo / ".agents" / "rules" / "director.md").exists()
+    assert synced["director_rule_path"] == str(git_repo / ".agents" / "rules" / "director.md")
     assert "autopilot-run" in synced["skills_copied"]
     assert "project-director.md" in synced["agents_copied"]
     assert "code-reviewer.md" in synced["agents_copied"]

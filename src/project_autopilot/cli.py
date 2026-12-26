@@ -7,6 +7,7 @@ import json
 import os
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from .config import AutopilotConfig
@@ -156,6 +157,30 @@ def _build_parser() -> argparse.ArgumentParser:
     p_learn = sub.add_parser("learn", help="Sync rules or mine Git history")
     p_learn.add_argument("workspace", nargs="?", default=".")
     p_learn.add_argument("--sync-rules", action="store_true")
+
+    p_lesson = sub.add_parser("lesson", help="Record, end, toggle, or search scoped lessons")
+    lesson_sub = p_lesson.add_subparsers(dest="lesson_cmd", required=True)
+    p_lrec = lesson_sub.add_parser("record")
+    p_lrec.add_argument("--id", required=True, dest="lesson_id")
+    p_lrec.add_argument("--kind", choices=("general_preference", "project_decision", "temporary_instruction", "exception"), required=True)
+    p_lrec.add_argument("--scope", choices=("general", "project", "task"), default="project")
+    p_lrec.add_argument("--target", default=None)
+    p_lrec.add_argument("--words", required=True)
+    p_lrec.add_argument("--interpretation", required=True)
+    p_lrec.add_argument("--applies-when", required=True)
+    p_lrec.add_argument("--reason", default="Recorded via CLI.")
+    p_lrec.add_argument("--ends-when", default=None)
+    p_lrec.add_argument("--expires-at", default=None)
+    p_lend = lesson_sub.add_parser("end")
+    p_lend.add_argument("lesson_id")
+    p_lend.add_argument("--evidence", required=True)
+    p_ltog = lesson_sub.add_parser("toggle")
+    p_ltog.add_argument("lesson_id")
+    p_ltog.add_argument("--disable", action="store_true")
+    p_lsrc = lesson_sub.add_parser("search")
+    p_lsrc.add_argument("query")
+    p_lsrc.add_argument("--workspace", default=None)
+    p_lsrc.add_argument("--limit", type=int, default=10)
 
     p_review = sub.add_parser("review", help="Respond to a learning-mode review proposal")
     p_review.add_argument("run_number", type=int)
@@ -318,6 +343,36 @@ def main(argv: list[str] | None = None) -> int:
         if args.sync_rules:
             out["rules"] = sync_learned_rules(ws, store, db, max_bytes=cfg.guardrails.max_rules_bytes)
         print(json.dumps(out, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.cmd == "lesson":
+        if args.lesson_cmd == "record":
+            lesson = ScopedLesson(
+                id=args.lesson_id,
+                kind=args.kind,
+                scope=args.scope,
+                target=args.target,
+                operator_words=args.words,
+                interpretation=args.interpretation,
+                reason=args.reason,
+                applies_when=args.applies_when,
+                ends_when=args.ends_when,
+                expires_at=datetime.fromisoformat(args.expires_at) if args.expires_at else None,
+            )
+            store.record_lesson(lesson)
+            db.index_lesson(lesson)
+            print(json.dumps(lesson.model_dump(mode="json"), indent=2, ensure_ascii=False))
+        elif args.lesson_cmd == "end":
+            lesson = store.end_lesson(args.lesson_id, args.evidence)
+            db.index_lesson(lesson)
+            print(json.dumps(lesson.model_dump(mode="json"), indent=2, ensure_ascii=False))
+        elif args.lesson_cmd == "toggle":
+            lesson = store.toggle_lesson(args.lesson_id, disabled=args.disable)
+            db.index_lesson(lesson)
+            print(json.dumps(lesson.model_dump(mode="json"), indent=2, ensure_ascii=False))
+        else:
+            hits = db.search_lessons(args.query, workspace_path=args.workspace, active_only=True, limit=args.limit)
+            print(json.dumps([h.model_dump(mode="json") for h in hits], indent=2, ensure_ascii=False))
         return 0
 
     if args.cmd == "review":
